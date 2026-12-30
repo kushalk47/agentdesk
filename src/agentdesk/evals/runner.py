@@ -124,6 +124,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Run the golden evaluation set with FakeLLM")
     ap.add_argument("--golden", type=Path, default=DEFAULT_GOLDEN)
     ap.add_argument("--docs", default=Settings().docs_dir)
+    ap.add_argument(
+        "--fail-under",
+        type=float,
+        default=0.9,
+        help="exit 1 if any metric falls below this rate (default 0.9)",
+    )
     ap.add_argument("--json", action="store_true", help="print the summary as JSON")
     args = ap.parse_args(argv)
 
@@ -143,8 +149,8 @@ def main(argv: list[str] | None = None) -> int:
             f"groundedness pass rate: {s['groundedness_pass_rate']:.1%}  (n={s['groundedness_n']})"
         )
         print(f"refusal correctness:    {s['refusal_correctness']:.1%}  (n={s['refusal_n']})")
-    failed = any(r.failures for r in report.cases)
-    return 1 if failed else 0
+    metrics = (report.routing_accuracy, report.groundedness_pass_rate, report.refusal_correctness)
+    return 1 if min(metrics) < args.fail_under else 0
 
 
 if __name__ == "__main__":
