@@ -49,16 +49,15 @@ def _is_tool_turn(content: types.Content) -> bool:
 
 
 class GeminiLLM:
-    def __init__(self, api_key: str, model: str = "gemini-2.0-flash",
-                 client: Any | None = None) -> None:
+    def __init__(
+        self, api_key: str, model: str = "gemini-2.0-flash", client: Any | None = None
+    ) -> None:
         if client is None and not api_key:
             raise LLMError("GEMINI_API_KEY is not set")
         self._client = client or genai.Client(api_key=api_key)
         self._model = model
 
-    def complete(
-        self, messages: list[Message], tools: list[ToolSpec] | None = None
-    ) -> LLMResponse:
+    def complete(self, messages: list[Message], tools: list[ToolSpec] | None = None) -> LLMResponse:
         system, contents = to_gemini_contents(messages)
         config = types.GenerateContentConfig(
             system_instruction=system,

@@ -17,6 +17,7 @@ def make_llm(settings: Settings) -> LLM:
     if provider == "openai":
         from agentdesk.llm.openai_compat import OpenAICompatLLM
 
-        return OpenAICompatLLM(settings.openai_api_key, settings.openai_model,
-                               settings.openai_base_url)
+        return OpenAICompatLLM(
+            settings.openai_api_key, settings.openai_model, settings.openai_base_url
+        )
     raise ValueError(f"unknown LLM_PROVIDER {settings.llm_provider!r}")

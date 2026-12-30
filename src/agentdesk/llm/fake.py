@@ -6,6 +6,7 @@ import json
 import re
 
 from agentdesk.llm.base import LLMResponse, Message, ToolCall, ToolSpec
+from agentdesk.retrieval.text import tokenize
 
 _ORDER_ID = re.compile(r"\bORD-\d{4,}\b", re.IGNORECASE)
 _ESCALATE = re.compile(
@@ -19,23 +20,67 @@ _ORDER = re.compile(
     re.IGNORECASE,
 )
 _STOPWORDS = frozenset(
-    "a an the is are was were do does did can i you we my me to of for on in at and or it "
-    "what how when where which who whom there this that these those be been with from by "
-    "about if as your our any have has had get just please".split()
+    [
+        "a",
+        "an",
+        "the",
+        "is",
+        "are",
+        "was",
+        "were",
+        "do",
+        "does",
+        "did",
+        "can",
+        "i",
+        "you",
+        "we",
+        "my",
+        "me",
+        "to",
+        "of",
+        "for",
+        "on",
+        "in",
+        "at",
+        "and",
+        "or",
+        "it",
+        "what",
+        "how",
+        "when",
+        "where",
+        "which",
+        "who",
+        "whom",
+        "there",
+        "this",
+        "that",
+        "these",
+        "those",
+        "be",
+        "been",
+        "with",
+        "from",
+        "by",
+        "about",
+        "if",
+        "as",
+        "your",
+        "our",
+        "any",
+        "have",
+        "has",
+        "had",
+        "get",
+        "just",
+        "please",
+    ]
 )
 
 
-def _stem(word: str) -> str:
-    for suffix in ("ing", "ed", "es", "s"):
-        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
-            stem = word[: -len(suffix)]
-            return stem[:-1] if stem[-1] == stem[-2] and stem[-1] != "s" else stem
-    return word
-
-
 def _tokens(text: str) -> set[str]:
-    words = re.findall(r"[a-z0-9]+", text.lower())
-    return {_stem(w) for w in words if w not in _STOPWORDS and len(w) > 2}
+    return {t for t in tokenize(text) if t not in _STOPWORDS and len(t) > 2}
 
 
 def _last(messages: list[Message], role: str) -> Message | None:
@@ -58,9 +103,7 @@ class FakeLLM:
     def __init__(self) -> None:
         self.calls = 0
 
-    def complete(
-        self, messages: list[Message], tools: list[ToolSpec] | None = None
-    ) -> LLMResponse:
+    def complete(self, messages: list[Message], tools: list[ToolSpec] | None = None) -> LLMResponse:
         self.calls += 1
         system = messages[0].content if messages and messages[0].role == "system" else ""
         user = _first_user(messages)
@@ -119,22 +162,24 @@ class FakeLLM:
             return self._call("search_policies", {"query": user, "top_k": 3}, 1)
         data = json.loads(tool_msgs[-1].content)
         query = _tokens(user)
-        best_text, best_score = "", 0
+        best_text, best_score = "", 0.0
         for hit in data.get("results", []):
             first, _, body = hit["text"].partition("\n")  # first line is the section heading
             for sentence in re.split(r"(?<=[.!?])\s+", body.replace("\n", " ")):
-                own = len(query & _tokens(sentence))
-                total = len(query & (_tokens(sentence) | _tokens(first)))
-                if own >= 1 and total > best_score:
+                s_tokens = _tokens(sentence)
+                total = len(query & (s_tokens | _tokens(first)))
+                if total >= 2 and total > best_score:  # ties keep the earliest sentence
                     best_text, best_score = sentence.strip(), total
-        if best_score < 2:
+        if not best_text:
             return LLMResponse(content="I do not have that information in our policies.")
         return LLMResponse(content=f"{best_text} [T1]")
 
     def _escalation(self, messages: list[Message], user: str) -> LLMResponse:
         tool_msgs = [m for m in messages if m.role == "tool"]
         if not tool_msgs:
-            return self._call("create_handoff_ticket", {"summary": user[:200], "priority": "normal"}, 1)
+            return self._call(
+                "create_handoff_ticket", {"summary": user[:200], "priority": "normal"}, 1
+            )
         data = json.loads(tool_msgs[-1].content)
         return LLMResponse(
             content=(

@@ -27,9 +27,7 @@ class InMemoryVectorStore:
         if len(chunks) != len(embeddings):
             raise ValueError("chunks and embeddings must have the same length")
         self._chunks.extend(chunks)
-        self._matrix = (
-            embeddings if self._matrix is None else np.vstack([self._matrix, embeddings])
-        )
+        self._matrix = embeddings if self._matrix is None else np.vstack([self._matrix, embeddings])
 
     def search(self, query: Vector, top_k: int) -> list[tuple[Chunk, float]]:
         if self._matrix is None or not self._chunks:

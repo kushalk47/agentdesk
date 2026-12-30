@@ -50,9 +50,7 @@ class OpenAICompatLLM:
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self._model = model
 
-    def complete(
-        self, messages: list[Message], tools: list[ToolSpec] | None = None
-    ) -> LLMResponse:
+    def complete(self, messages: list[Message], tools: list[ToolSpec] | None = None) -> LLMResponse:
         body: dict[str, Any] = {
             "model": self._model,
             "messages": to_openai_messages(messages),
@@ -62,8 +60,11 @@ class OpenAICompatLLM:
             body["tools"] = [
                 {
                     "type": "function",
-                    "function": {"name": t.name, "description": t.description,
-                                 "parameters": t.parameters},
+                    "function": {
+                        "name": t.name,
+                        "description": t.description,
+                        "parameters": t.parameters,
+                    },
                 }
                 for t in tools
             ]
@@ -72,8 +73,11 @@ class OpenAICompatLLM:
             resp.raise_for_status()
             msg = resp.json()["choices"][0]["message"]
             calls = tuple(
-                ToolCall(tc["id"], tc["function"]["name"],
-                         json.loads(tc["function"]["arguments"] or "{}"))
+                ToolCall(
+                    tc["id"],
+                    tc["function"]["name"],
+                    json.loads(tc["function"]["arguments"] or "{}"),
+                )
                 for tc in msg.get("tool_calls") or []
             )
             return LLMResponse(content=msg.get("content") or "", tool_calls=calls)
