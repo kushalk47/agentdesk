@@ -87,5 +87,4 @@ class AgentDesk:
         for update in self._graph.stream(
             {"user_message": message, "trace": []}, stream_mode="updates"
         ):
-            for node, delta in update.items():
-                yield node, delta
+            yield from update.items()

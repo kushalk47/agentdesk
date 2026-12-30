@@ -11,24 +11,40 @@ from agentdesk.tools.base import Tool
 ORDER_ID_PATTERN = r"^ORD-\d{4,}$"
 
 _ORDERS: dict[str, dict[str, object]] = {
-    "ORD-1001": {"status": "Delivered", "eta": "2026-12-02", "events": [
-        "2026-11-28 Packed at Columbus warehouse",
-        "2026-11-29 Departed carrier facility",
-        "2026-12-02 Delivered, left at front door",
-    ]},
-    "ORD-1002": {"status": "Shipped", "eta": "2026-12-31", "events": [
-        "2026-12-27 Packed at Columbus warehouse",
-        "2026-12-28 In transit, Indianapolis hub",
-    ]},
+    "ORD-1001": {
+        "status": "Delivered",
+        "eta": "2026-12-02",
+        "events": [
+            "2026-11-28 Packed at Columbus warehouse",
+            "2026-11-29 Departed carrier facility",
+            "2026-12-02 Delivered, left at front door",
+        ],
+    },
+    "ORD-1002": {
+        "status": "Shipped",
+        "eta": "2026-12-31",
+        "events": [
+            "2026-12-27 Packed at Columbus warehouse",
+            "2026-12-28 In transit, Indianapolis hub",
+        ],
+    },
     "ORD-1003": {"status": "Processing", "eta": None, "events": []},
-    "ORD-1004": {"status": "Packed", "eta": "2027-01-03", "events": [
-        "2026-12-29 Packed at Columbus warehouse",
-    ]},
+    "ORD-1004": {
+        "status": "Packed",
+        "eta": "2027-01-03",
+        "events": [
+            "2026-12-29 Packed at Columbus warehouse",
+        ],
+    },
     "ORD-1005": {"status": "Cancelled", "eta": None, "events": []},
-    "ORD-1006": {"status": "Delayed", "eta": "2027-01-06", "events": [
-        "2026-12-20 Packed at Columbus warehouse",
-        "2026-12-26 Weather delay at carrier hub",
-    ]},
+    "ORD-1006": {
+        "status": "Delayed",
+        "eta": "2027-01-06",
+        "events": [
+            "2026-12-20 Packed at Columbus warehouse",
+            "2026-12-26 Weather delay at carrier hub",
+        ],
+    },
 }
 
 
@@ -65,8 +81,13 @@ def get_shipment_tracking(args: OrderArgs) -> Tracking | dict[str, str]:
 
 def order_tools() -> list[Tool]:
     return [
-        Tool("get_order_status", "Get the status and ETA of an order.", OrderArgs,
-             get_order_status),
-        Tool("get_shipment_tracking", "Get carrier scan events for an order.", OrderArgs,
-             get_shipment_tracking),
+        Tool(
+            "get_order_status", "Get the status and ETA of an order.", OrderArgs, get_order_status
+        ),
+        Tool(
+            "get_shipment_tracking",
+            "Get carrier scan events for an order.",
+            OrderArgs,
+            get_shipment_tracking,
+        ),
     ]

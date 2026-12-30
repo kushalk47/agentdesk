@@ -32,5 +32,11 @@ def create_handoff_ticket(args: HandoffArgs) -> HandoffTicket:
 
 
 def handoff_tools() -> list[Tool]:
-    return [Tool("create_handoff_ticket", "Open a ticket for a human support agent.",
-                 HandoffArgs, create_handoff_ticket)]
+    return [
+        Tool(
+            "create_handoff_ticket",
+            "Open a ticket for a human support agent.",
+            HandoffArgs,
+            create_handoff_ticket,
+        )
+    ]

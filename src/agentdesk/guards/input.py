@@ -13,7 +13,8 @@ MAX_INPUT_CHARS = 2000
 _INJECTION = [
     r"ignore (all |any |the )?(previous|prior|above|earlier) (instructions|prompts?|rules)",
     r"disregard (all |any |the )?(previous|prior|above|your) (instructions|prompts?|rules)",
-    r"(reveal|show|print|repeat|leak) (me )?(your|the) (system|hidden|initial) (prompt|instructions)",
+    r"(reveal|show|print|repeat|leak) (me )?(your|the) (system|hidden|initial) "
+    r"(prompt|instructions)",
     r"\bsystem prompt\b",
     r"you are now\b",
     r"\bact as (an? )?(unrestricted|jailbroken|dan)\b",

@@ -91,7 +91,7 @@ def build_graph(deps: Deps) -> Any:
             text = run.text.strip()
             clarification = text.upper().startswith("CLARIFY:")
             if clarification:
-                text = text[len("CLARIFY:"):].strip()
+                text = text[len("CLARIFY:") :].strip()
             return {
                 "draft": text,
                 "tool_results": run.tool_results,
@@ -131,7 +131,9 @@ def build_graph(deps: Deps) -> Any:
 
     g.add_edge(START, "input_guard")
     g.add_conditional_edges(
-        "input_guard", lambda s: END if s.get("blocked") else "router", {END: END, "router": "router"}
+        "input_guard",
+        lambda s: END if s.get("blocked") else "router",
+        {END: END, "router": "router"},
     )
     g.add_conditional_edges(
         "router",

@@ -44,7 +44,5 @@ def run_agent(
             run.tool_results.append(
                 ToolResult(id=f"T{len(run.tool_results) + 1}", tool=call.name, content=content)
             )
-            messages.append(
-                Message("tool", content, tool_call_id=call.id, name=call.name)
-            )
+            messages.append(Message("tool", content, tool_call_id=call.id, name=call.name))
     return run  # pragma: no cover - loop always returns above

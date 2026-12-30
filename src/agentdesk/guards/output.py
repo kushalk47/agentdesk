@@ -19,7 +19,9 @@ class OutputGuardResult:
     fell_back: bool
 
 
-def check_output(answer: str, n_tool_results: int, *, clarification: bool = False) -> OutputGuardResult:
+def check_output(
+    answer: str, n_tool_results: int, *, clarification: bool = False
+) -> OutputGuardResult:
     """Pass only if the answer cites at least one existing tool result and cites none that
     do not exist. Clarifying questions carry no claims and are allowed through. Fail closed."""
     try:
